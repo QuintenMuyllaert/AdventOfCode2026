@@ -1,71 +1,7 @@
 //https://adventofcode.com/2026/day/3
 
 import { describe, expect, test } from "bun:test";
-
-class Forest {
-	private trees = new Set<string>();
-	private coords: [number, number][] = [];
-	private rows: string[];
-
-	constructor(map: string) {
-		this.rows = map.trim().split("\n");
-		for (let r = 0; r < this.rows.length; r++) {
-			const row = this.rows[r] ?? "";
-			for (let c = 0; c < row.length; c++) {
-				if (row[c] === "#") {
-					this.trees.add(`${r},${c}`);
-					this.coords.push([r, c]);
-				}
-			}
-		}
-	}
-
-	private hasTree(r: number, c: number): boolean {
-		return this.trees.has(`${r},${c}`);
-	}
-
-	countSquares(): number {
-		const width = Math.max(...this.rows.map((row) => row.length));
-		let total = 0;
-
-		for (const [top, left] of this.coords) {
-			// A square is fixed by its top-left corner and its side length, so
-			// check the other three corners. A missing diagonal at a small side
-			// length does not rule out a larger one, so every length is tried.
-			for (let side = 1; top + side < this.rows.length && left + side < width; side++) {
-				const bottom = top + side;
-				const right = left + side;
-				if (this.hasTree(top, right) && this.hasTree(bottom, left) && this.hasTree(bottom, right)) {
-					total++;
-				}
-			}
-		}
-
-		return total;
-	}
-
-	countRotatedSquares(): number {
-		let hits = 0;
-
-		// Every square has four corners, and each corner can be the start of
-		// the side vector, so each square is found 4 times: divide by 4 at the
-		// end. Rotating a side vector (dr,dc) by 90 degrees gives (-dc,dr).
-		for (const [r1, c1] of this.coords) {
-			for (const [r2, c2] of this.coords) {
-				if (r1 === r2 && c1 === c2) continue;
-				const dr = r2 - r1;
-				const dc = c2 - c1;
-				const r3 = r2 - dc;
-				const c3 = c2 + dr;
-				const r4 = r1 - dc;
-				const c4 = c1 + dr;
-				if (this.hasTree(r3, c3) && this.hasTree(r4, c4)) hits++;
-			}
-		}
-
-		return hits / 4;
-	}
-}
+import { Forest } from "./solve.ts";
 
 describe("Part 1", () => {
 	test("One square in a 5x5 grid", () => {
