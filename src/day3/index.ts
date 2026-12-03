@@ -43,6 +43,28 @@ class Forest {
 
 		return total;
 	}
+
+	countRotatedSquares(): number {
+		let hits = 0;
+
+		// Every square has four corners, and each corner can be the start of
+		// the side vector, so each square is found 4 times: divide by 4 at the
+		// end. Rotating a side vector (dr,dc) by 90 degrees gives (-dc,dr).
+		for (const [r1, c1] of this.coords) {
+			for (const [r2, c2] of this.coords) {
+				if (r1 === r2 && c1 === c2) continue;
+				const dr = r2 - r1;
+				const dc = c2 - c1;
+				const r3 = r2 - dc;
+				const c3 = c2 + dr;
+				const r4 = r1 - dc;
+				const c4 = c1 + dr;
+				if (this.hasTree(r3, c3) && this.hasTree(r4, c4)) hits++;
+			}
+		}
+
+		return hits / 4;
+	}
 }
 
 describe("Part 1", () => {
@@ -106,5 +128,61 @@ describe("Part 1", () => {
 	test("Input", async () => {
 		const { default: input } = await import("./input.txt");
 		console.log(`Part 1 answer is ${new Forest(input).countSquares()}`);
+	});
+});
+
+describe("Part 2", () => {
+	test("Grid-aligned square is still counted", () => {
+		expect(new Forest("#...#\n.....\n.....\n.....\n#...#").countRotatedSquares()).toEqual(1);
+	});
+
+	test("Square rotated by a 1-2 side vector", () => {
+		expect(new Forest(".#...\n....#\n.....\n#....\n...#.").countRotatedSquares()).toEqual(1);
+	});
+
+	test("Square rotated by a 2-1 side vector", () => {
+		expect(new Forest("..#..\n.....\n#...#\n.....\n..#..").countRotatedSquares()).toEqual(1);
+	});
+
+	test("Large rotated square in a 7x7 map", () => {
+		expect(new Forest("....#..\n.......\n#......\n.......\n......#\n.......\n..#....").countRotatedSquares()).toEqual(1);
+	});
+
+	test("Four small, one medium and one large square", () => {
+		expect(new Forest("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#").countRotatedSquares()).toEqual(6);
+	});
+
+	test("Six squares in a scattered 7x7 map", () => {
+		expect(new Forest("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..").countRotatedSquares()).toEqual(6);
+	});
+
+	test("Five squares in a dense 5x5 map", () => {
+		expect(new Forest("#.###\n.##.#\n##.##\n.#.#.\n.##.#").countRotatedSquares()).toEqual(5);
+	});
+
+	test("A full 7x7 grid of trees gives 196 squares", () => {
+		expect(new Forest("#######\n#######\n#######\n#######\n#######\n#######\n#######").countRotatedSquares()).toEqual(196);
+	});
+
+	test("Rotated count is never below the grid-aligned count", () => {
+		const forest = new Forest("#.###\n.##.#\n##.##\n.#.#.\n.##.#");
+		expect(forest.countRotatedSquares()).toBeGreaterThanOrEqual(forest.countSquares());
+	});
+
+	test("No trees means no squares", () => {
+		expect(new Forest(".....\n.....\n.....").countRotatedSquares()).toEqual(0);
+	});
+
+	test("A single tree means no squares", () => {
+		expect(new Forest("#").countRotatedSquares()).toEqual(0);
+	});
+
+	test("Two trees cannot form a square", () => {
+		expect(new Forest("#.\n.#").countRotatedSquares()).toEqual(0);
+	});
+
+	test("Input", async () => {
+		const { default: input } = await import("./input.txt");
+		console.log(`Part 2 answer is ${new Forest(input).countRotatedSquares()}`);
 	});
 });
