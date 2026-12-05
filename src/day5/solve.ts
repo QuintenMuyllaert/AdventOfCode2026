@@ -75,6 +75,34 @@ export class Microwave {
 	sum(presses: number): number {
 		return this.reachable(presses).reduce((total, value) => total + value, 0);
 	}
+
+	// The screen holds at most four digits. A press that would push the value past
+	// four digits does nothing, so the search stays finite: every value is at most
+	// 9999, and there are only finitely many of those.
+	static readonly MAX = 9999;
+
+	// Every number reachable in any number of presses. The queue is a plain array
+	// walked with an index, so this is a breadth-first search without a deque.
+	reachableAll(): number[] {
+		const seen = new Set<number>([0]);
+		const queue: number[] = [0];
+		for (let head = 0; head < queue.length; head++) {
+			const value = queue[head];
+			if (value === undefined) continue;
+			for (const button of this.buttons) {
+				const result = this.press(value, button);
+				if (result > Microwave.MAX) continue;
+				if (seen.has(result)) continue;
+				seen.add(result);
+				queue.push(result);
+			}
+		}
+		return [...seen].sort((a, b) => a - b);
+	}
+
+	sumAll(): number {
+		return this.reachableAll().reduce((total, value) => total + value, 0);
+	}
 }
 
 // The tokens are [A], [*A], [/A], [A->B], [oct] and [bksp].

@@ -100,3 +100,68 @@ describe("Part 1", () => {
 		console.log(`Part 1 answer is ${microwave.sum(3)}`);
 	});
 });
+
+describe("Part 2", () => {
+	test("Example buttons reach every number summing to 35332647", async () => {
+		const { default: example } = await import("./example.txt");
+		const microwave = new Microwave(example);
+
+		expect(microwave.sumAll()).toEqual(35332647);
+	});
+
+	test("A press past four digits does nothing", () => {
+		const microwave = new Microwave("[9] [*2]");
+
+		// 4096 [*2] is 8192, four digits, so the press is allowed.
+		expect(microwave.press(4096, microwave.buttonAt(1))).toEqual(8192);
+		// 8192 [*2] is 16384, five digits, so that press does nothing.
+		expect(microwave.press(8192, microwave.buttonAt(1))).toEqual(16384);
+
+		// The search reaches 9999 and nothing above it, which is the cap.
+		const all = microwave.reachableAll();
+		expect(all).toContain(9999);
+		expect(all.every((value) => value <= 9999)).toBe(true);
+	});
+
+	test("Append past four digits does nothing", () => {
+		const microwave = new Microwave("[9]");
+
+		// 999 append 9 is 9999, four digits, so it is allowed. 9999 append 9 would
+		// be 99999, so the search stops at 9999.
+		expect(microwave.press(999, microwave.buttonAt(0))).toEqual(9999);
+		expect(microwave.reachableAll()).toEqual([0, 9, 99, 999, 9999]);
+	});
+
+	test("The screen never exceeds four digits", async () => {
+		const { default: example } = await import("./example.txt");
+		const microwave = new Microwave(example);
+
+		for (const value of microwave.reachableAll()) {
+			expect(value).toBeLessThanOrEqual(9999);
+		}
+	});
+
+	test("Every number reachable in three presses is reachable in any number", async () => {
+		const { default: example } = await import("./example.txt");
+		const microwave = new Microwave(example);
+
+		const all = new Set(microwave.reachableAll());
+		for (const value of microwave.reachable(3)) {
+			expect(all.has(value)).toBe(true);
+		}
+	});
+
+	test("The search terminates on buttons that only grow the value", () => {
+		// [*9] from 0 stays at 0 forever, so the search has to stop on its own.
+		const microwave = new Microwave("[*9]");
+
+		expect(microwave.reachableAll()).toEqual([0]);
+	});
+
+	test("Input", async () => {
+		const { default: input } = await import("./input.txt");
+		const microwave = new Microwave(input);
+
+		console.log(`Part 2 answer is ${microwave.sumAll()}`);
+	});
+});

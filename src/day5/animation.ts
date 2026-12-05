@@ -102,6 +102,60 @@ export function animate(input: string): void {
 		),
 	);
 
+	// Part 2: any number of presses, and the screen holds at most four digits. A press
+	// that would push the value past four digits does nothing, so the search is finite.
+	const allSeen = new Map<number, Button | null>([[0, null]]);
+	const allQueue: number[] = [0];
+	const allSteps: { value: number; button: Button | null }[] = [];
+
+	for (let head = 0; head < allQueue.length; head++) {
+		const value = allQueue[head];
+		if (value === undefined) continue;
+		for (const button of buttons) {
+			const result = microwave.press(value, button);
+			if (result > Microwave.MAX) continue;
+			if (allSeen.has(result)) continue;
+			allSeen.set(result, button);
+			allQueue.push(result);
+			allSteps.push({ value: result, button });
+		}
+	}
+
+	// 8567 numbers is too many frames to watch, so show every 100th and the last.
+	const stride = Math.max(1, Math.floor(allSteps.length / 60));
+	for (let i = 0; i < allSteps.length; i += stride) {
+		const step = allSteps[i];
+		if (step === undefined) continue;
+		frames.push(
+			box(
+				"Day 5 · any presses",
+				[
+					pad(paint(sgr.ink, `screen ${step.value}`), width - 4),
+					pad(paint(sgr.found, `pressed ${step.button === null ? "(none)" : label(step.button)}`), width - 4),
+					pad(paint(sgr.dim, `press ${i + 1} of ${allSteps.length}`), width - 4),
+					status([
+						[sgr.ink, `${allSeen.size} distinct`],
+						[sgr.ink, `cap ${Microwave.MAX}`],
+					]),
+				],
+				width,
+			),
+		);
+	}
+
+	frames.push(
+		box(
+			"Day 5 · done",
+			[
+				pad(paint(sgr.ink, `${allSeen.size} numbers reachable in any presses`), width - 4),
+				pad(paint(sgr.dim, "the screen holds at most four digits"), width - 4),
+				pad(paint(sgr.dim, "a press past four digits does nothing"), width - 4),
+				status([[sgr.found, `sum ${microwave.sumAll()}`]]),
+			],
+			width,
+		),
+	);
+
 	// 12 fps so each press is readable, and the last frame holds so the answer is.
 	play(frames, 12, 3000);
 }
