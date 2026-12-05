@@ -11,6 +11,7 @@ const days = {
 	1: () => import("./day1/animation.ts"),
 	2: () => import("./day2/animation.ts"),
 	3: () => import("./day3/animation.ts"),
+	4: () => import("./day4/animation.ts"),
 };
 
 async function askDay(): Promise<number> {
