@@ -86,6 +86,12 @@ export class Barcodes {
 		return out.slice(0, n);
 	}
 
+	// The document is one barcode with stray newlines in it. Removing them leaves the
+	// barcode part 2 asks about.
+	joined(): string {
+		return this.lines.join("");
+	}
+
 	total(): number {
 		return this.lines.reduce((sum, line) => sum + this.minInstructions(line), 0);
 	}

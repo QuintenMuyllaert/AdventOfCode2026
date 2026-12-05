@@ -28,6 +28,23 @@ function programRow(program: string): string {
 	return out;
 }
 
+// Part 2's barcode is 20000 characters, far too long for a box, so the frame shows a
+// window of the printed output and the position it starts at. The window slides, which
+// is what makes the repeat visible.
+function windowRow(barcode: string, program: string, start: number, span: number): string {
+	let out = "";
+	for (let i = start; i < Math.min(start + span, barcode.length); i++) {
+		const want = barcode[i];
+		const got = program[i % program.length];
+		if (want === undefined || want === "?") {
+			out += paint(sgr.dim, got ?? "?");
+		} else {
+			out += paint(colorOf(want), want);
+		}
+	}
+	return out;
+}
+
 export function need(input: string): Size {
 	const barcodes = new Barcodes(input);
 	const longest = Math.max(...barcodes.lengths(), 1);
@@ -88,6 +105,58 @@ export function animate(input: string): void {
 				pad(paint(sgr.dim, "reproduces its barcode"), width - 4),
 				pad(paint(sgr.dim, "positions congruent mod k share one instruction"), width - 4),
 				status([[sgr.found, `total ${barcodes.total()}`]]),
+			],
+			width,
+		),
+	);
+
+	// Part 2: the document is one barcode with stray newlines in it. The program is
+	// found once, then the window slides along the printed output so the repeat shows.
+	const barcode = barcodes.joined();
+	const program = barcodes.program(barcode);
+	const k = program.length;
+	const span = Math.min(width - 10, 48);
+	const steps = Math.min(40, Math.max(1, Math.floor(barcode.length / span)));
+
+	frames.push(
+		box(
+			"Day 4 · one barcode",
+			[
+				pad(paint(sgr.ink, `the newlines were stray: one barcode of ${barcode.length}`), width - 4),
+				pad(paint(sgr.dim, "positions congruent mod k share one instruction"), width - 4),
+				pad(paint(sgr.ink, `program is ${k} instructions long`), width - 4),
+				status([[sgr.found, `${k} instructions`]]),
+			],
+			width,
+		),
+	);
+
+	for (let s = 0; s < steps; s++) {
+		const start = Math.floor((barcode.length - span) * (s / Math.max(1, steps - 1)));
+		frames.push(
+			box(
+				"Day 4 · printing",
+				[
+					pad(paint(sgr.ink, `positions ${start} to ${Math.min(start + span, barcode.length)} of ${barcode.length}`), width - 4),
+					pad(paint(sgr.ink, "printed ") + windowRow(barcode, program, start, span), width - 4),
+					status([
+						[sgr.found, `${k} instructions`],
+						[sgr.ink, `repeat ${Math.floor(start / k) + 1}`],
+					]),
+				],
+				width,
+			),
+		);
+	}
+
+	frames.push(
+		box(
+			"Day 4 · done",
+			[
+				pad(paint(sgr.ink, `one barcode of ${barcode.length} characters`), width - 4),
+				pad(paint(sgr.dim, "the shortest program that reproduces it"), width - 4),
+				pad(paint(sgr.dim, "positions congruent mod k share one instruction"), width - 4),
+				status([[sgr.found, `${k} instructions`]]),
 			],
 			width,
 		),

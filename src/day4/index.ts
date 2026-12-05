@@ -71,6 +71,22 @@ describe("Part 1", () => {
 });
 
 describe("Part 2", () => {
+	test("Removing the newlines leaves one barcode", async () => {
+		const { default: example } = await import("./example.txt");
+		const barcodes = new Barcodes(example);
+
+		// The part 2 document is a different shape from the part 1 list, so this is
+		// checked against the string the puzzle prints.
+		const doc = new Barcodes("rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r");
+		expect(doc.joined()).toEqual("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r");
+	});
+
+	test("The joined barcode needs 16 instructions", async () => {
+		const doc = new Barcodes("rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r");
+
+		expect(doc.minInstructions(doc.joined())).toEqual(16);
+	});
+
 	test("The program reproduces the barcode", async () => {
 		const { default: example } = await import("./example.txt");
 		const barcodes = new Barcodes(example);
@@ -95,6 +111,19 @@ describe("Part 2", () => {
 		}
 	});
 
+	test("The joined barcode is reproduced at every known position", async () => {
+		const doc = new Barcodes("rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r");
+		const barcode = doc.joined();
+		const printed = doc.printed(barcode);
+
+		expect(printed.length).toEqual(barcode.length);
+		for (let i = 0; i < barcode.length; i++) {
+			const want = barcode[i];
+			if (want === undefined || want === "?") continue;
+			expect(printed[i]).toEqual(want);
+		}
+	});
+
 	test("The program is never longer than the barcode", async () => {
 		const { default: example } = await import("./example.txt");
 		const barcodes = new Barcodes(example);
@@ -108,6 +137,6 @@ describe("Part 2", () => {
 		const { default: input } = await import("./input.txt");
 		const barcodes = new Barcodes(input);
 
-		console.log(`Part 2 answer is ${barcodes.total()}`);
+		console.log(`Part 2 answer is ${barcodes.minInstructions(barcodes.joined())}`);
 	});
 });
