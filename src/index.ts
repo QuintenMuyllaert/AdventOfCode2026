@@ -13,6 +13,7 @@ const days = {
 	3: () => import("./day3/animation.ts"),
 	4: () => import("./day4/animation.ts"),
 	5: () => import("./day5/animation.ts"),
+	6: () => import("./day6/animation.ts"),
 };
 
 async function askDay(): Promise<number> {
