@@ -85,7 +85,7 @@ export function animate(input: string): void {
 			[
 				pad(paint(sgr.ink, `light 2026 is at ${target![0]},${target![1]}`), width - 4),
 				...gridRows(placed, airfield.side, 2026),
-				status([[sgr.found, `sum ${target![0]! + target![1]}`]]),
+				status([[sgr.found, `coordinates ${target![0]},${target![1]}`]]),
 			],
 			width,
 		),
